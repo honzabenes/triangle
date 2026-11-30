@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tri-Laser Arena</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: radial-gradient(circle at center, #0b1020 0%, #05070e 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        color: #e6f0ff;
+        user-select: none;
+      }
+
+      #game-stage {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #game-canvas {
+        display: block;
+        box-shadow: 0 0 40px rgba(0, 245, 255, 0.14), 0 0 1px rgba(255, 255, 255, 0.25);
+        border-radius: 4px;
+        background-color: #070a14;
+      }
+
+      .game-over-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 10;
+      }
+
+      .game-over-overlay[hidden] {
+        display: none;
+      }
+
+      .go-card {
+        width: min(560px, 94%);
+        max-height: 94%;
+        overflow-y: auto;
+        background: rgba(8, 12, 26, 0.94);
+        border: 1.5px solid rgba(0, 245, 255, 0.4);
+        border-radius: 10px;
+        box-shadow: 0 0 36px rgba(0, 245, 255, 0.15), 0 12px 32px rgba(0, 0, 0, 0.65);
+        padding: 18px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .go-header {
+        text-align: center;
+      }
+
+      .go-title {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #ff3355;
+        text-shadow: 0 0 16px rgba(255, 51, 85, 0.45);
+      }
+
+      .go-badge {
+        margin-top: 2px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #ffe600;
+      }
+
+      .go-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .go-stat {
+        background: rgba(15, 23, 44, 0.85);
+        border: 1px solid rgba(110, 150, 210, 0.22);
+        border-radius: 6px;
+        padding: 8px 10px;
+        text-align: center;
+      }
+
+      .go-stat-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #8ca5cc;
+      }
+
+      .go-stat-value {
+        margin-top: 2px;
+        font-size: 20px;
+        font-weight: 800;
+        color: #00f5ff;
+      }
+
+      .go-form {
+        display: flex;
+        gap: 8px;
+      }
+
+      .go-input {
+        flex: 1;
+        min-width: 0;
+        background: #060913;
+        color: #ffffff;
+        border: 1.5px solid rgba(0, 245, 255, 0.45);
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 14px;
+        outline: none;
+        user-select: text;
+      }
+
+      .go-input:focus {
+        border-color: #00f5ff;
+        box-shadow: 0 0 0 2px rgba(0, 245, 255, 0.22);
+      }
+
+      .go-btn {
+        border: none;
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 0.12s ease, transform 0.08s ease;
+      }
+
+      .go-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .go-btn-primary {
+        background: #00f5ff;
+        color: #06101d;
+      }
+
+      .go-btn-restart {
+        background: rgba(255, 42, 133, 0.2);
+        color: #ff66a8;
+        border: 1.5px solid #ff2a85;
+      }
+
+      .go-status {
+        min-height: 16px;
+        font-size: 12px;
+        text-align: center;
+        color: #9cb6de;
+      }
+
+      .go-status.is-error {
+        color: #ff6b81;
+      }
+
+      .go-status.is-success {
+        color: #4effa1;
+      }
+
+      .go-table-wrap {
+        border: 1px solid rgba(110, 150, 210, 0.22);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+
+      .go-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      .go-table th,
+      .go-table td {
+        padding: 5px 8px;
+        text-align: left;
+      }
+
+      .go-table thead {
+        background: rgba(18, 28, 52, 0.9);
+        color: #8ca5cc;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .go-table tbody tr {
+        border-top: 1px solid rgba(110, 150, 210, 0.12);
+      }
+
+      .go-table tbody tr.is-highlight {
+        background: rgba(0, 245, 255, 0.18);
+        color: #ffffff;
+        font-weight: 700;
+      }
+
+      .go-table .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .go-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .go-hint {
+        font-size: 12px;
+        color: #8ba5cc;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-stage">
+      <canvas id="game-canvas" aria-label="Tri-Laser Arena Game Canvas"></canvas>
+      <div id="game-over-overlay" class="game-over-overlay" hidden>
+        <div class="go-card" role="dialog" aria-modal="true" aria-label="Game Over Leaderboard">
+          <div class="go-header">
+            <h2 class="go-title">GAME OVER</h2>
+            <div id="go-new-high" class="go-badge" hidden>★ NEW HIGH SCORE ★</div>
+          </div>
+
+          <div class="go-stats">
+            <div class="go-stat">
+              <div class="go-stat-label">Score</div>
+              <div id="go-score" class="go-stat-value">0</div>
+            </div>
+            <div class="go-stat">
+              <div class="go-stat-label">Survival</div>
+              <div id="go-time" class="go-stat-value">00:00.0</div>
+            </div>
+            <div class="go-stat">
+              <div class="go-stat-label">Kills</div>
+              <div id="go-kills" class="go-stat-value">0</div>
+            </div>
+          </div>
+
+          <form id="go-form" class="go-form" novalidate>
+            <input
+              id="go-nickname"
+              class="go-input"
+              type="text"
+              maxlength="16"
+              placeholder="Team nickname (1–16 chars)"
+              autocomplete="off"
+              aria-label="Team nickname"
+            />
+            <button id="go-submit" class="go-btn go-btn-primary" type="submit">
+              Submit [Enter]
+            </button>
+          </form>
+
+          <div id="go-status" class="go-status"></div>
+
+          <div class="go-table-wrap">
+            <table class="go-table" aria-label="Top 10 Leaderboard">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Team</th>
+                  <th class="num">Score</th>
+                  <th class="num">Time</th>
+                  <th class="num">Kills</th>
+                </tr>
+              </thead>
+              <tbody id="go-leaderboard-body"></tbody>
+            </table>
+          </div>
+
+          <div class="go-footer">
+            <span class="go-hint">Esc blurs input • Space restarts when unfocused</span>
+            <button id="go-restart" class="go-btn go-btn-restart" type="button">
+              Play Again [Space]
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

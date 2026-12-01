@@ -1,0 +1,85 @@
+import type { GameConfig } from './configTypes';
+
+export type {
+  ArenaConfig,
+  BruteConfig,
+  FlowConfig,
+  GameConfig,
+  LaserConfig,
+  PlayerConfig,
+  RangerConfig,
+  SpawningConfig,
+  SwarmerConfig,
+} from './configTypes';
+
+export const DEFAULT_GAME_CONFIG: GameConfig = {
+  arena: {
+    width: 1280,
+    height: 720,
+    playerMargin: 16,
+  },
+  player: {
+    radius: 14,
+    speed: 260,
+    spawnCircumradius: 110,
+    initialHp: 1,
+  },
+  laser: {
+    maxLength: 460,
+    warningRatio: 0.8,
+    hitHalfWidth: 5,
+    dps: 100,
+  },
+  enemies: {
+    swarmer: {
+      radius: 11,
+      speed: 145,
+      hp: 1,
+      score: 10,
+      separationRadius: 30,
+      separationWeight: 90,
+    },
+    brute: {
+      radius: 24,
+      speed: 78,
+      hp: 100,
+      score: 40,
+      burnSpeedMultiplier: 0.6,
+      separationRadius: 56,
+      separationWeight: 70,
+    },
+    ranger: {
+      radius: 15,
+      speed: 105,
+      hp: 40,
+      score: 25,
+      preferredMinDist: 260,
+      preferredMaxDist: 340,
+      aimDuration: 0.75,
+      cooldownDuration: 2.0,
+      projectileSpeed: 290,
+      projectileRadius: 6,
+      projectileLifetime: 3.5,
+      separationRadius: 42,
+      separationWeight: 65,
+    },
+  },
+  spawning: {
+    offEdgeOffset: 24,
+    telegraphDuration: 0.6,
+    minSafePlayerDist: 220,
+    maxSafeAttempts: 10,
+    maxActiveEnemies: 75,
+    baseInterval: 2.0,
+    minInterval: 0.35,
+    escalationRate: 0.035,
+  },
+  survivalPointsPerSec: 5,
+  flow: {
+    countdownDuration: 1.0,
+    deathFreezeDuration: 0.6,
+    restartGuardDuration: 1.0,
+    fixedDt: 1 / 60,
+    maxFrameDt: 0.1,
+  },
+};
